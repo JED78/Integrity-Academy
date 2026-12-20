@@ -1,0 +1,251 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum RoleName {
+  ADMIN
+  EDITOR
+  REVIEWER
+  STUDENT
+}
+
+enum UserStatus {
+  ACTIVE
+  DISABLED
+  LOCKED
+}
+
+enum VersionStatus {
+  DRAFT
+  IN_REVIEW
+  CHANGES_REQUESTED
+  APPROVED
+  PUBLISHED
+  REJECTED
+  ARCHIVED
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  displayName  String
+  passwordHash String
+  status       UserStatus @default(ACTIVE)
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  roles              UserRole[]
+  sessions           Session[]
+  authoredVersions   ModuleVersion[] @relation("VersionAuthor")
+  reviewedVersions   ModuleVersion[] @relation("VersionReviewer")
+  approvedVersions   ModuleVersion[] @relation("VersionApprover")
+  learningProgress   LearningProgress[]
+  quizAttempts       QuizAttempt[]
+  testAttempts       TestAttempt[]
+  assignments        Assignment[]
+  auditEvents        AuditEvent[]
+}
+
+model Role {
+  id    String    @id @default(cuid())
+  name  RoleName  @unique
+  users UserRole[]
+}
+
+model UserRole {
+  userId String
+  roleId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role   Role   @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId])
+  @@index([roleId])
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Module {
+  id                 String    @id // IA-MOD-01, estable
+  title              String
+  summary            String?
+  order              Int       @default(0)
+  language           String    @default("es")
+  currentVersionId   String?  @unique
+  publishedVersionId String?  @unique
+  archivedAt         DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  currentVersion   ModuleVersion?   @relation("CurrentVersion", fields: [currentVersionId], references: [id], onDelete: SetNull)
+  publishedVersion ModuleVersion?   @relation("PublishedVersion", fields: [publishedVersionId], references: [id], onDelete: SetNull)
+  versions         ModuleVersion[]  @relation("Module")
+  progress         LearningProgress[]
+  assignments      Assignment[]
+
+  @@index([order])
+  @@index([publishedVersionId])
+}
+
+model ModuleVersion {
+  id               String       @id @default(cuid())
+  moduleId         String
+  module           Module       @relation("Module", fields: [moduleId], references: [id], onDelete: Cascade)
+  versionNumber    Int
+  language         String       @default("es")
+  contentMarkdown  String
+  status           VersionStatus @default(DRAFT)
+  changeNotes      String?
+  reviewNotes      String?
+  sourceReferences String?
+  authorId         String
+  author           User         @relation("VersionAuthor", fields: [authorId], references: [id])
+  reviewerId       String?
+  reviewer         User?        @relation("VersionReviewer", fields: [reviewerId], references: [id])
+  approverId       String?
+  approver         User?        @relation("VersionApprover", fields: [approverId], references: [id])
+  submittedAt      DateTime?
+  reviewedAt       DateTime?
+  approvedAt       DateTime?
+  publishedAt      DateTime?
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  questions       Question[]
+  quizAttempts    QuizAttempt[]
+  learningProgress LearningProgress[]
+  currentOf       Module?          @relation("CurrentVersion")
+  publishedOf     Module?          @relation("PublishedVersion")
+  scenarios       Scenario[]
+
+  @@unique([moduleId, versionNumber])
+  @@index([status])
+  @@index([moduleId])
+}
+
+model Question {
+  id              String          @id @default(cuid())
+  moduleVersionId String
+  moduleVersion   ModuleVersion   @relation(fields: [moduleVersionId], references: [id], onDelete: Cascade)
+  type            String          @default("single_choice")
+  prompt          String
+  explanation     String?
+  order           Int             @default(0)
+  options         AnswerOption[]
+
+  @@index([moduleVersionId])
+}
+
+model AnswerOption {
+  id        String      @id @default(cuid())
+  questionId String
+  question  Question    @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  text      String
+  isCorrect Boolean     @default(false)
+  feedback  String?
+  order     Int         @default(0)
+
+  @@index([questionId])
+}
+
+model Scenario {
+  id              String          @id @default(cuid())
+  moduleVersionId String
+  moduleVersion   ModuleVersion   @relation(fields: [moduleVersionId], references: [id], onDelete: Cascade)
+  title           String
+  situation       String
+  choices         Json
+  explanation     String?
+  order           Int             @default(0)
+
+  @@index([moduleVersionId])
+}
+
+model LearningProgress {
+  id                 String          @id @default(cuid())
+  userId             String
+  user               User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  moduleId           String
+  module             Module          @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  versionId          String?
+  version            ModuleVersion?  @relation(fields: [versionId], references: [id], onDelete: SetNull)
+  completionPercentage Int           @default(0)
+  status             String          @default("not_started")
+  startedAt          DateTime?
+  completedAt        DateTime?
+  updatedAt          DateTime        @updatedAt
+
+  @@unique([userId, moduleId])
+  @@index([userId])
+}
+
+model QuizAttempt {
+  id              String   @id @default(cuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  moduleVersionId String
+  moduleVersion   ModuleVersion @relation(fields: [moduleVersionId], references: [id], onDelete: Cascade)
+  score           Float
+  passed          Boolean
+  startedAt       DateTime @default(now())
+  submittedAt     DateTime?
+
+  @@index([userId, moduleVersionId])
+}
+
+model TestAttempt {
+  id             String   @id @default(cuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  mode           String   @default("test")
+  totalQuestions Int
+  correctAnswers Int
+  score          Float
+  passed         Boolean
+  answers        Json?
+  startedAt      DateTime @default(now())
+  submittedAt    DateTime?
+
+  @@index([userId])
+}
+
+model Assignment {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  moduleId   String
+  module     Module   @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  assignedAt DateTime @default(now())
+
+  @@unique([userId, moduleId])
+  @@index([moduleId])
+}
+
+model AuditEvent {
+  id           String    @id @default(cuid())
+  actorId      String?
+  actor        User?     @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  action       String
+  resourceType String
+  resourceId   String?
+  metadata     String?
+  createdAt    DateTime  @default(now())
+
+  @@index([createdAt])
+  @@index([resourceType, resourceId])
+}
