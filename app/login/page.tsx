@@ -7,7 +7,7 @@ import { getSessionUser } from "@/lib/session";
 import { getLocale, translate } from "@/lib/i18n";
 
 export const metadata: Metadata = {
-  title: "Iniciar sesión · Integrity Academy",
+  title: "Iniciar sesión · Academia de Integridad",
 };
 
 const MESSAGES: Record<string, string> = {
@@ -40,7 +40,7 @@ export default async function LoginPage({
   return (
     <div className="login-wrap">
       <div className="card login-card">
-        <h1>Integrity Academy</h1>
+        <h1>{t("app.name")}</h1>
         <p className="muted">Formación en ética, integridad y cumplimiento.</p>
 
         {message && (

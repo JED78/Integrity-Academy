@@ -5,15 +5,8 @@ import { usePathname } from "next/navigation";
 
 type LinkItem = { href: string; label: string };
 
-export function AdminNav() {
+export function AdminNav({ links }: { links: LinkItem[] }) {
   const pathname = usePathname();
-  const links = [
-    { href: "/admin", label: "Panel" },
-    { href: "/admin/modules", label: "Módulos" },
-    { href: "/admin/questions", label: "Preguntas" },
-    { href: "/admin/review", label: "Revisión" },
-    { href: "/admin/users", label: "Usuarios" },
-  ];
 
   return (
     <nav className="admin-subnav" aria-label="Administración">

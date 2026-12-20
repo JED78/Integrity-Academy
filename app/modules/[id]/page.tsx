@@ -11,7 +11,7 @@ import { CompleteModule } from "@/components/complete-module";
 import { ProgressBar } from "@/components/progress-bar";
 
 export const metadata: Metadata = {
-  title: "Módulo · Integrity Academy",
+  title: "Módulo · Academia de Integridad",
 };
 
 export default async function ModulePage({

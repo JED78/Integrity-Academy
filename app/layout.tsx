@@ -10,9 +10,9 @@ import { LogoutButton } from "@/components/logout-button";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 export const metadata: Metadata = {
-  title: "Integrity Academy",
+  title: "Academia de Integridad",
   description:
-    "Plataforma independiente de formación en ética, integridad y cumplimiento. Material educativo original, no asesoramiento jurídico.",
+    "Independent ethics, integrity and compliance training platform. Original educational material, not legal advice.",
 };
 
 export default async function RootLayout({
@@ -32,13 +32,15 @@ export default async function RootLayout({
   if (user) {
     links.push({ href: "/test", label: t("nav.test") });
   }
+  links.push({ href: "/red-flags", label: t("nav.redFlags") });
+  links.push({ href: "/simulator", label: t("nav.simulator") });
   if (user && (user.roles.includes("ADMIN") || user.roles.includes("EDITOR") || user.roles.includes("REVIEWER"))) {
     links.push({ href: "/admin", label: t("nav.admin") });
   }
   links.push({ href: "/about", label: t("nav.about") });
 
   return (
-      <html lang={locale} suppressHydrationWarning>
+    <html lang={locale} suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{
@@ -54,17 +56,17 @@ export default async function RootLayout({
           <aside className="sidebar">
             <Link className="brand" href="/">
               <span>INTEGRITY ACADEMY</span>
-              <small>Formación en ética e integridad</small>
+              <small>{t("app.tagline")}</small>
             </Link>
             <MainNav links={links} />
             <div className="sidebar-footer">
-              Plataforma independiente. No está afiliada ni respaldada por GE.
+              {t("app.independent")}
             </div>
           </aside>
 
           <div className="main">
             <header className="topbar">
-              <span className="muted small">Plataforma independiente de formación</span>
+              <span className="muted small">{t("app.tagline")}</span>
               <div className="topbar-right">
                 {user && <span className="user-chip">{user.displayName}</span>}
                 <LocaleToggle />
@@ -83,12 +85,10 @@ export default async function RootLayout({
 
             <footer className="small muted" style={{ marginTop: "2rem", borderTop: "1px solid var(--border)", paddingTop: "1rem" }}>
               <p>
-                Integrity Academy es una plataforma independiente de formación en ética e integridad. No está
-                afiliada ni respaldada por GE. Sus materiales son educativos y originales, y no sustituyen el
-                asesoramiento jurídico ni las políticas aprobadas por cada organización.
+                {t("app.tagline")}. {t("app.independent")}
               </p>
               <p className="tiny">
-                Contenido en borrador hasta su revisión y aprobación. Este sitio no incluye un canal de denuncias.
+                {t("footer.draftUntilReview")}
               </p>
             </footer>
           </div>

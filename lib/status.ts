@@ -1,12 +1,5 @@
-const labels: Record<string, string> = {
-  DRAFT: "Borrador",
-  IN_REVIEW: "En revisión",
-  CHANGES_REQUESTED: "Cambios solicitados",
-  APPROVED: "Aprobado",
-  PUBLISHED: "Publicado",
-  REJECTED: "Rechazado",
-  ARCHIVED: "Archivado",
-};
+import type { Locale } from "./i18n";
+import { dictionaries } from "./i18n";
 
 const classes: Record<string, string> = {
   DRAFT: "draft",
@@ -18,8 +11,9 @@ const classes: Record<string, string> = {
   ARCHIVED: "archived",
 };
 
-export function statusLabel(status: string) {
-  return labels[status] ?? status;
+export function statusLabel(status: string, locale: Locale = "es") {
+  const key = `status.${status}` as string;
+  return dictionaries[locale][key] ?? dictionaries.es[key] ?? status;
 }
 
 export function statusClass(status: string) {

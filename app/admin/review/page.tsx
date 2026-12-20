@@ -5,15 +5,16 @@ import { reviewVersionAction, publishVersionAction } from "@/lib/actions/admin";
 import { BulkPublishButton } from "@/components/bulk-publish-button";
 import { renderMarkdown } from "@/lib/markdown";
 import { statusClass, statusLabel } from "@/lib/status";
+import { getLocale, translate } from "@/lib/i18n";
 
 const MESSAGES: Record<string, string> = {
-  approved: "Versión aprobada correctamente.",
-  rejected: "Versión rechazada.",
-  changes: "Se han solicitado cambios.",
-  submitted: "Versión enviada a revisión.",
-  state: "La versión no está en revisión o ya se ha procesado.",
-  notes: "Para rechazar o solicitar cambios es obligatorio aportar observaciones.",
-  selfApproval: "No puedes aprobar ni revisar tu propio contenido.",
+  approved: "admin.review.approved",
+  rejected: "admin.review.rejected",
+  changes: "admin.review.changes",
+  submitted: "admin.review.submitted",
+  state: "admin.review.state",
+  notes: "admin.review.notes",
+  selfApproval: "admin.review.selfApproval",
 };
 
 export default async function AdminReviewPage({
@@ -32,11 +33,14 @@ export default async function AdminReviewPage({
   }>;
 }) {
   const user = await requireRoles(["ADMIN", "REVIEWER"]);
+  const locale = await getLocale();
+  const t = (key: string) => translate(locale, key);
   const params = await searchParams;
-  const message = params.error
+
+  const rawMessage = params.error
     ? MESSAGES[params.error]
     : params.bulk
-      ? `Publicación masiva: ${Number(params.published ?? 0)} publicados, ${Number(params.skipped ?? 0)} omitidos, ${Number(params.failed ?? 0)} fallos.`
+      ? null
       : params.approved
         ? MESSAGES.approved
         : params.rejected
@@ -46,6 +50,16 @@ export default async function AdminReviewPage({
             : params.submitted
               ? MESSAGES.submitted
               : "";
+
+  let message = "";
+  if (params.bulk) {
+    message = t("admin.review.bulkResult")
+      .replace("{published}", String(Number(params.published ?? 0)))
+      .replace("{skipped}", String(Number(params.skipped ?? 0)))
+      .replace("{failed}", String(Number(params.failed ?? 0)));
+  } else if (rawMessage) {
+    message = t(rawMessage);
+  }
 
   const versions = await prisma.moduleVersion.findMany({
     where: { status: "IN_REVIEW" },
@@ -81,29 +95,27 @@ export default async function AdminReviewPage({
       <section className="card" style={{ marginBottom: "1rem" }}>
         <div className="row-between" style={{ alignItems: "center" }}>
           <div>
-            <h2 style={{ fontSize: "1.1rem", margin: 0 }}>Publicación masiva</h2>
+            <h2 style={{ fontSize: "1.1rem", margin: 0 }}>{t("admin.review.bulkPublish")}</h2>
             <p className="small muted" style={{ margin: "0.25rem 0 0" }}>
-              Envía a revisión, aprueba como administrador (salvo autores) y publica todos los módulos no
-              archivados que se puedan procesar. Cada paso queda auditado.
+              {t("admin.review.bulkPublishDesc")}
             </p>
           </div>
           {user.roles.includes("ADMIN") ? (
             <BulkPublishButton />
           ) : (
-            <span className="small muted">Requiere administrador</span>
+            <span className="small muted">{t("admin.review.requiresAdmin")}</span>
           )}
         </div>
       </section>
 
       <div className="note" role="note" style={{ marginBottom: "1rem" }}>
-        El autor no puede aprobar ni revisar su propio contenido. Si no hay otro revisor disponible, solicita cambios y
-        requiere que una persona distinta continúe el flujo.
+        {t("admin.review.selfReview")}
       </div>
 
       {versions.length === 0 ? (
         <section className="card empty">
-          <h2 style={{ fontSize: "1.1rem" }}>No hay versiones pendientes</h2>
-          <p className="muted small">Cuando un editor envíe un contenido a revisión aparecerá aquí.</p>
+          <h2 style={{ fontSize: "1.1rem" }}>{t("admin.review.noPendingVersions")}</h2>
+          <p className="muted small">{t("admin.review.noPendingVersionsDesc")}</p>
         </section>
       ) : (
         <div className="stack">
@@ -115,22 +127,27 @@ export default async function AdminReviewPage({
                 <div className="row-between" style={{ alignItems: "flex-start" }}>
                   <div>
                     <p className="small muted" style={{ margin: 0 }}>
-                      {version.module.id} · v{version.versionNumber} · enviado {formatDate(version.submittedAt)}
+                      {t("admin.review.moduleSent")
+                        .replace("{moduleId}", version.module.id)
+                        .replace("{versionNumber}", String(version.versionNumber))
+                        .replace("{date}", formatDate(version.submittedAt))}
                     </p>
                     <h2 style={{ margin: "0.2rem 0" }}>{version.module.title}</h2>
-                    <p className="small muted" style={{ margin: 0 }}>Autor: {version.author.displayName}</p>
+                    <p className="small muted" style={{ margin: 0 }}>
+                      {t("admin.review.authorLabel")}: {version.author.displayName}
+                    </p>
                   </div>
-                  <span className={`badge ${statusClass(version.status)}`}>{statusLabel(version.status)}</span>
+                  <span className={`badge ${statusClass(version.status)}`}>{statusLabel(version.status, locale)}</span>
                 </div>
 
                 {isAuthor && (
                   <div className="note" role="alert" style={{ marginTop: "0.75rem" }}>
-                    No puedes aprobar tu propia versión. Solicita cambios o deja la versión para otro revisor.
+                    {t("admin.review.cannotApproveOwn")}
                   </div>
                 )}
 
                 <details style={{ marginTop: "0.75rem" }}>
-                  <summary className="small">Ver contenido enviado</summary>
+                  <summary className="small">{t("admin.review.viewContent")}</summary>
                   <div
                     className="markdown"
                     style={{ marginTop: "0.75rem", padding: "1rem" }}
@@ -142,21 +159,27 @@ export default async function AdminReviewPage({
                   <form action={reviewVersionAction} style={{ marginTop: "0.75rem" }}>
                     <input type="hidden" name="versionId" value={version.id} />
                     <div className="field">
-                      <label htmlFor={`notes-${version.id}`}>Observaciones de revisión</label>
+                      <label htmlFor={`notes-${version.id}`}>{t("admin.review.reviewNotes")}</label>
                       <textarea
                         id={`notes-${version.id}`}
                         name="reviewNotes"
                         rows={4}
-                        placeholder="Describe la decisión, los cambios requeridos o el motivo del rechazo."
+                        placeholder={t("admin.review.reviewNotesPlaceholder")}
                       />
                     </div>
                     <div className="form-actions" style={{ marginTop: "0.6rem" }}>
-                      <button type="submit" name="decision" value="APPROVE" className="btn btn-primary">Aprobar</button>
-                      <button type="submit" name="decision" value="CHANGES" className="btn btn-secondary">Solicitar cambios</button>
-                      <button type="submit" name="decision" value="REJECT" className="btn btn-danger">Rechazar</button>
+                      <button type="submit" name="decision" value="APPROVE" className="btn btn-primary">
+                        {t("admin.approve")}
+                      </button>
+                      <button type="submit" name="decision" value="CHANGES" className="btn btn-secondary">
+                        {t("admin.requestChanges")}
+                      </button>
+                      <button type="submit" name="decision" value="REJECT" className="btn btn-danger">
+                        {t("admin.reject")}
+                      </button>
                     </div>
                     <p className="hint" style={{ margin: "0.5rem 0 0" }}>
-                      Aprobar requiere un administrador para publicar. Rechazar y solicitar cambios exigen observaciones.
+                      {t("admin.review.publishInfo")}
                     </p>
                   </form>
                 )}
@@ -167,29 +190,33 @@ export default async function AdminReviewPage({
       )}
 
       <p style={{ marginTop: "1rem" }}>
-        <Link className="btn btn-secondary btn-sm" href="/admin">Volver al panel</Link>
+        <Link className="btn btn-secondary btn-sm" href="/admin">
+          {t("admin.review.backToPanel")}
+        </Link>
       </p>
 
       <section className="card" style={{ marginTop: "1rem" }}>
         <div className="row-between">
-          <h2 style={{ fontSize: "1.1rem", margin: 0 }}>Aprobadas, pendientes de publicar</h2>
+          <h2 style={{ fontSize: "1.1rem", margin: 0 }}>{t("admin.review.approvedPending")}</h2>
           <span className="small muted">{approved.length}</span>
         </div>
         <p className="small muted" style={{ margin: "0.5rem 0 0" }}>
-          La publicación la realiza un administrador. Se publica la versión actual del módulo.
+          {t("admin.review.approvedDesc")}
         </p>
         {approved.length === 0 ? (
-          <p className="muted small" style={{ marginBottom: 0 }}>No hay versiones aprobadas.</p>
+          <p className="muted small" style={{ marginBottom: 0 }}>
+            {t("admin.review.noApproved")}
+          </p>
         ) : (
           <div className="table-wrap" style={{ marginTop: "0.75rem" }}>
             <table className="data">
               <thead>
                 <tr>
-                  <th>Módulo</th>
-                  <th>Versión</th>
-                  <th>Aprobada por</th>
-                  <th>Fecha</th>
-                  <th>Acción</th>
+                  <th>{t("admin.table.module")}</th>
+                  <th>{t("admin.table.version")}</th>
+                  <th>{t("admin.review.approvedBy")}</th>
+                  <th>{t("admin.review.dateLabel")}</th>
+                  <th>{t("admin.table.actions")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -203,10 +230,10 @@ export default async function AdminReviewPage({
                       {user.roles.includes("ADMIN") ? (
                         <form action={publishVersionAction}>
                           <input type="hidden" name="versionId" value={version.id} />
-                          <button type="submit" className="btn btn-sm btn-primary">Publicar</button>
+                          <button type="submit" className="btn btn-sm btn-primary">{t("admin.review.publishButton")}</button>
                         </form>
                       ) : (
-                        <span className="small muted">Requiere administrador</span>
+                        <span className="small muted">{t("admin.review.requiresAdmin")}</span>
                       )}
                     </td>
                   </tr>

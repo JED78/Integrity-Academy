@@ -3,6 +3,7 @@ import { requireRoles } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { QuestionEditor } from "@/components/question-editor";
 import { statusClass, statusLabel } from "@/lib/status";
+import { getLocale, translate } from "@/lib/i18n";
 
 type ModuleSummary = {
   id: string;
@@ -33,18 +34,14 @@ type Question = {
   options: QuestionOption[];
 };
 
-const MESSAGES: Record<string, string> = {
-  invalid: "No se pudo guardar la pregunta. Revisa el enunciado, las opciones y que haya exactamente una respuesta correcta.",
-  notDraft: "La versión actual no es un borrador. Crea o guarda un borrador nuevo en el editor del módulo para editar preguntas.",
-  notFound: "La pregunta o la versión no existe.",
-};
-
 export default async function AdminQuestionsPage({
   searchParams,
 }: {
   searchParams: Promise<{ moduleId?: string; error?: string; updated?: string; created?: string }>;
 }) {
   await requireRoles(["ADMIN", "EDITOR"]);
+  const locale = await getLocale();
+  const t = (key: string) => translate(locale, key);
   const { moduleId, error, updated, created } = await searchParams;
 
   const modules = await prisma.module.findMany({
@@ -91,11 +88,11 @@ export default async function AdminQuestionsPage({
   const draft = selectedModule?.currentVersion ?? null;
   const canEdit = draft?.status === "DRAFT";
   const message = error
-    ? MESSAGES[error] ?? "No se pudo completar la acción."
+    ? t(`admin.messages.${error}`) ?? t("admin.messages.invalid")
     : updated
-      ? "Pregunta actualizada."
+      ? t("admin.messages.updated")
       : created
-        ? "Pregunta creada."
+        ? t("admin.messages.created")
         : "";
 
   return (
@@ -109,12 +106,12 @@ export default async function AdminQuestionsPage({
       <section className="card">
         <div className="row-between">
           <div>
-            <h2 style={{ fontSize: "1.1rem", margin: 0 }}>Preguntas por módulo</h2>
+            <h2 style={{ fontSize: "1.1rem", margin: 0 }}>{t("admin.questions.title")}</h2>
             <p className="small muted" style={{ margin: "0.25rem 0 0" }}>
-              Edita solo la versión actual en borrador. Las versiones publicadas no se modifican aquí.
+              {t("admin.questions.editDraft")}
             </p>
           </div>
-          <span className="small muted">{modules.length} módulos</span>
+          <span className="small muted">{modules.length} {t("admin.questions.modules")}</span>
         </div>
 
         <div className="stack" style={{ marginTop: "0.75rem" }}>
@@ -139,14 +136,14 @@ export default async function AdminQuestionsPage({
                   </div>
                   {module.currentVersion && (
                     <span className={`badge ${statusClass(module.currentVersion.status)}`}>
-                      {statusLabel(module.currentVersion.status)}
+                      {statusLabel(module.currentVersion.status, locale)}
                     </span>
                   )}
                 </div>
                 <p className="small muted" style={{ margin: "0.5rem 0 0" }}>
-                  {count} {count === 1 ? "pregunta" : "preguntas"} en el borrador · Publicada:{" "}
+                  {count} {count === 1 ? t("admin.questions.questionSingular") : t("admin.questions.questionPlural")} en el borrador · Publicada:{" "}
                   v{module.publishedVersion?.versionNumber ?? "no"} ·{" "}
-                  {hasExamQuestion ? "tiene pregunta de test" : "falta pregunta de test"}
+                  {hasExamQuestion ? t("admin.questions.hasExam") : t("admin.questions.missingExam")}
                 </p>
               </Link>
             );
@@ -156,29 +153,28 @@ export default async function AdminQuestionsPage({
 
       {!moduleId && (
         <div className="note" role="status" style={{ marginTop: "1rem" }}>
-          Selecciona un módulo para editar o crear preguntas en su versión actual en borrador.
+          {t("admin.questions.selectModule")}
         </div>
       )}
 
       {moduleId && !selectedModule && (
         <div className="note" role="alert" style={{ marginTop: "1rem" }}>
-          El módulo seleccionado no existe.
+          {t("admin.questions.moduleNotExists")}
         </div>
       )}
 
       {moduleId && selectedModule && !draft && (
         <div className="note" role="alert" style={{ marginTop: "1rem" }}>
-          El módulo no tiene una versión actual.
+          {t("admin.questions.noCurrentVersion")}
         </div>
       )}
 
       {moduleId && selectedModule && draft && !canEdit && (
         <div className="note" role="alert" style={{ marginTop: "1rem" }}>
-          La versión actual no es un borrador, por lo que no se pueden editar sus preguntas. Guarda un nuevo
-          borrador en el editor del módulo para poder editar este contenido.
+          {t("admin.questions.notDraft")}
           <div style={{ marginTop: "0.75rem" }}>
             <Link className="btn btn-sm btn-secondary" href={`/admin/modules/${selectedModule.id}`}>
-              Ir al editor del módulo
+              {t("admin.questions.goToEditor")}
             </Link>
           </div>
         </div>
@@ -190,22 +186,20 @@ export default async function AdminQuestionsPage({
             <div className="row-between" style={{ alignItems: "flex-start" }}>
               <div>
                 <h2 style={{ fontSize: "1.1rem", margin: 0 }}>
-                  {selectedModule.title} · borrador v{draft.versionNumber}
+                  {t("admin.questions.editorTitle").replace("{title}", selectedModule.title).replace("{version}", String(draft.versionNumber))}
                 </h2>
                 <p className="small muted" style={{ margin: "0.25rem 0 0" }}>
-                  {draft.questions.length} {draft.questions.length === 1 ? "pregunta" : "preguntas"} en este
-                  borrador. Las opciones se reemplazan al guardar.
+                  {draft.questions.length} {draft.questions.length === 1 ? t("admin.questions.questionSingular") : t("admin.questions.questionPlural")} en este borrador. Las opciones se reemplazan al guardar.
                 </p>
               </div>
               <Link className="btn btn-sm btn-secondary" href={`/admin/modules/${selectedModule.id}`}>
-                Editar contenido
+                {t("admin.questions.editContent")}
               </Link>
             </div>
 
             {draft.questions.length === 0 ? (
               <p className="muted small" style={{ margin: "0.75rem 0 0" }}>
-                Este borrador todavía no tiene preguntas. Crea la primera para que el test tenga una
-                pregunta de orden 1.
+                {t("admin.questions.noQuestions")}
               </p>
             ) : (
               <div className="stack" style={{ marginTop: "0.75rem" }}>
@@ -223,10 +217,9 @@ export default async function AdminQuestionsPage({
           </section>
 
           <section className="card" style={{ marginTop: "1rem" }}>
-            <h2 style={{ fontSize: "1.1rem" }}>Nueva pregunta</h2>
+            <h2 style={{ fontSize: "1.1rem" }}>{t("admin.questions.newQuestion")}</h2>
             <p className="small muted">
-              Se añade al final del borrador. Si no hay una pregunta de orden 1, la primera creada ocupará
-              ese orden.
+              {t("admin.questions.newQuestionDesc")} {t("admin.questions.firstQuestion")}
             </p>
             <QuestionEditor mode="create" moduleId={selectedModule.id} versionId={draft.id} />
           </section>

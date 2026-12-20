@@ -2,7 +2,7 @@
   "name": "integrity-academy",
   "version": "0.1.0",
   "private": true,
-  "description": "Integrity Academy: plataforma independiente de formación en ética e integridad.",
+  "description": "Academia de Integridad: plataforma independiente de formación en ética e integridad.",
   "scripts": {
     "dev": "next dev",
     "build": "prisma generate && next build",

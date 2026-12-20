@@ -23,17 +23,17 @@ export default async function HomePage() {
     <div className="content">
       <h1>{t("home.welcome")}</h1>
       <p className="muted">
-        Sigue tu ruta de aprendizaje. El progreso se guarda en esta cuenta y no se comparte con otros alumnos.
+        {t("home.intro")}
       </p>
 
       <div className="row" style={{ marginBottom: "1rem" }}>
         {staff && (
           <Link className="btn btn-secondary" href="/admin">
-            Panel de administración
+            {t("home.adminLink")}
           </Link>
         )}
         <Link className="btn btn-primary" href="/modules">
-          Ver catálogo
+          {t("home.catalogLink")}
         </Link>
       </div>
 
@@ -65,8 +65,8 @@ export default async function HomePage() {
                 <h2 style={{ margin: "0.2rem 0" }}>{continueTarget.title}</h2>
                 <p className="muted small" style={{ margin: 0 }}>
                   {progress[continueTarget.id]?.status === "completed"
-                    ? "Módulo completado"
-                    : "Continúa donde lo dejaste"}
+                    ? t("home.moduleCompleted")
+                    : t("home.continueWhereLeft")}
                 </p>
               </div>
               <Link className="btn btn-primary" href={`/modules/${continueTarget.id}`}>
@@ -76,7 +76,7 @@ export default async function HomePage() {
             <div style={{ marginTop: "1rem" }}>
               <ProgressBar
                 value={progress[continueTarget.id]?.completionPercentage ?? 0}
-                label="Progreso del módulo"
+                label={t("home.moduleProgress")}
               />
             </div>
           </section>

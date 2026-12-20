@@ -466,6 +466,13 @@ input:focus, select:focus, textarea:focus {
 .badge.rejected { background: var(--danger-soft); color: var(--danger); }
 .badge.archived { background: var(--primary-soft); color: var(--muted); }
 
+.badge.severity-baja, .badge.severity-low { background: var(--success-soft); color: var(--success); }
+.badge.severity-media, .badge.severity-medium { background: var(--warning-soft); color: var(--warning); }
+.badge.severity-alta, .badge.severity-high { background: var(--danger-soft); color: var(--danger); }
+.badge.severity-critica, .badge.severity-critical { background: var(--danger); color: #ffffff; }
+
+.btn-block { width: 100%; justify-content: center; }
+
 .progress {
   height: 10px;
   background: var(--primary-soft);

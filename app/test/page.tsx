@@ -7,7 +7,7 @@ import type { QuizQuestion, QuizTranslations } from "@/components/quiz-runner";
 import { TEST_QUESTION_ORDER } from "@/lib/questions";
 
 export const metadata: Metadata = {
-  title: "Test y práctica | Integrity Academy",
+  title: "Test y práctica | Academia de Integridad",
 };
 
 type QuestionRow = {
