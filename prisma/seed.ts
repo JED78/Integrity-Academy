@@ -51,18 +51,28 @@ async function main() {
   }
 
   await prisma.module.deleteMany({ where: { id: { startsWith: "IA-MOD-" } } });
+  await prisma.moduleVersion.deleteMany({ where: {} });
 
   const languages = ["es", "en"] as const;
   const authorId = users["editor@integrity.local"].id;
   let imported = 0;
+
+  const versionNumberByLanguage: Record<string, number> = { es: 1, en: 2 };
 
   for (const language of languages) {
     const modules = await parseModuleFiles(language);
     if (modules.length === 0) throw new Error(`No Markdown modules found for language "${language}".`);
 
     for (const [index, entry] of modules.entries()) {
-      const module = await prisma.module.create({
-        data: {
+      const module = await prisma.module.upsert({
+        where: { id: entry.id },
+        update: {
+          title: entry.title,
+          summary: entry.summary || null,
+          order: index + 1,
+          language,
+        },
+        create: {
           id: entry.id,
           title: entry.title,
           summary: entry.summary || null,
@@ -71,10 +81,11 @@ async function main() {
         },
       });
 
+      const versionNumber = versionNumberByLanguage[language];
       const version = await prisma.moduleVersion.create({
         data: {
           moduleId: module.id,
-          versionNumber: 1,
+          versionNumber,
           language,
           contentMarkdown: entry.contentMarkdown,
           status: "DRAFT",
