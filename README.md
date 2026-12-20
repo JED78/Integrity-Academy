@@ -1,60 +1,60 @@
 # Integrity Academy
 
-**Aprender a reconocer, prevenir y cuestionar los comportamientos contrarios a la ética.**
+**Learning to recognize, prevent, and question behaviors contrary to ethics.**
 
-Integrity Academy es un proyecto de aplicación educativa centrado en la ética, el respeto, la responsabilidad y la integridad en el entorno profesional. Su propósito es fomentar la reflexión, concienciar sobre las conductas perjudiciales en el trabajo y contribuir a una cultura en la que todas las personas sean tratadas con dignidad.
+Integrity Academy is an educational application project focused on ethics, respect, responsibility, and integrity in the professional environment. Its purpose is to foster reflection, raise awareness about harmful behaviors at work, and contribute to a culture in which all people are treated with dignity.
 
-> **La integridad no es solo lo que decimos. Es lo que hacemos, especialmente cuando alguien necesita apoyo.**
+> **Integrity is not just what we say. It is what we do, especially when someone needs support.**
 
-## Por qué creé Integrity Academy
+## Why I created Integrity Academy
 
-Este proyecto tiene un origen profundamente personal.
+This project has a deeply personal origin.
 
-Sufrí lo que considero acoso laboral mientras trabajaba en una empresa multinacional. En un momento en el que necesitaba comprensión y apoyo, me sentí apartado y abandonado. Aquella experiencia me marcó y me hizo reflexionar sobre la importancia de actuar con integridad, en lugar de limitarse a hablar de ella.
+I experienced what I consider workplace harassment while working at a multinational company. At a time when I needed understanding and support, I felt sidelined and abandoned. That experience marked me and led me to reflect on the importance of acting with integrity, rather than just talking about it.
 
-Decidí transformar esa experiencia difícil en algo constructivo. Integrity Academy nació de la convicción de que nadie debería sentirse invisible ni abandonado cuando atraviesa una situación dolorosa en su trabajo.
+I decided to transform that difficult experience into something constructive. Integrity Academy was born from the conviction that no one should feel invisible or abandoned when going through a painful situation at work.
 
-Mi intención no es atacar a personas ni a organizaciones. Es promover la concienciación, la reflexión, el respeto y la responsabilidad, con la esperanza de que otras personas encuentren entornos más solidarios que el que yo viví.
+My intention is not to attack people or organizations. It is to promote awareness, reflection, respect, and responsibility, with the hope that others find more supportive environments than the one I lived in.
 
-**Creé esta aplicación porque la integridad debe demostrarse con hechos, no limitarse a prometerse con palabras.**
+**I created this application because integrity must be demonstrated with actions, not just promised with words.**
 
-## Misión
+## Mission
 
-Hacer más accesibles la reflexión y la concienciación éticas, y animar a las personas y organizaciones a tomarse en serio la dignidad, la transparencia y la responsabilidad.
+Making ethical reflection and awareness more accessible, and encouraging people and organizations to take dignity, transparency, and responsibility seriously.
 
-## Qué pretende abordar el proyecto
+## What the project aims to address
 
-- **Respeto en el trabajo:** reconocer la importancia de la dignidad y del trato justo.
-- **Concienciación sobre el acoso laboral:** ayudar a identificar y debatir las conductas perjudiciales en el entorno de trabajo.
-- **Toma de decisiones éticas:** reflexionar sobre las consecuencias de las decisiones individuales y organizativas.
-- **Responsabilidad:** comprender por qué es importante asumir responsabilidades en todos los niveles.
-- **Inclusión y apoyo:** promover entornos donde se escuche a las personas en lugar de aislarlas.
-- **Liderazgo responsable:** destacar que el liderazgo se demuestra con la conducta.
+- **Respect at work:** recognizing the importance of dignity and fair treatment.
+- **Workplace harassment awareness:** helping to identify and discuss harmful behaviors in the work environment.
+- **Ethical decision-making:** reflecting on the consequences of individual and organizational decisions.
+- **Responsibility:** understanding why it is important to take responsibility at all levels.
+- **Inclusion and support:** promoting environments where people are listened to rather than isolated.
+- **Responsible leadership:** highlighting that leadership is demonstrated through conduct.
 
-Estos son los objetivos del proyecto, no una afirmación de que todas las funciones educativas estén ya implementadas.
+These are the project's objectives, not a statement that all educational features are already implemented.
 
-## Estado del proyecto
+## Project status
 
-Integrity Academy es un proyecto en evolución. La información sobre las funcionalidades implementadas, la instalación y el uso se añadirá a medida que avance el desarrollo de la aplicación.
+Integrity Academy is an evolving project. Information about implemented features, installation, and usage will be added as the application development progresses.
 
-## Principios fundamentales
+## Core principles
 
-1. Tratar a todas las personas con dignidad.
-2. Escuchar sin menospreciar las experiencias de los demás.
-3. Fomentar la justicia, la transparencia y la responsabilidad.
-4. Promover el aprendizaje en lugar de la humillación.
-5. Buscar cambios constructivos mediante la educación y el diálogo.
+1. Treat all people with dignity.
+2. Listen without dismissing others' experiences.
+3. Foster justice, transparency, and responsibility.
+4. Promote learning over humiliation.
+5. Seek constructive change through education and dialogue.
 
-## Contribuciones
+## Contributions
 
-Se agradecen las propuestas, opiniones y contribuciones respetuosas que estén alineadas con la misión educativa del proyecto. Mantengamos un diálogo constructivo y evitemos compartir acusaciones personales que permitan identificar a terceros o información sensible sobre otras personas.
+Respectful proposals, opinions, and contributions aligned with the project's educational mission are welcome. Let's keep a constructive dialogue and avoid sharing personal accusations that could identify third parties or sensitive information about others.
 
-## Un mensaje personal
+## A personal message
 
-Si alguna vez te has sentido ignorado, aislado o sin apoyo en tu trabajo, este proyecto también es para ti. Las experiencias difíciles no tienen por qué ser el final de la historia. Pueden convertirse en un motivo para construir algo que ayude a los demás.
+If you have ever felt ignored, isolated, or unsupported at work, this project is also for you. Difficult experiences do not have to be the end of the story. They can become a reason to build something that helps others.
 
-**Integrity Academy: educación nacida de la experiencia y guiada por el respeto.**
+**Integrity Academy: education born from experience and guided by respect.**
 
 ---
 
-*Este proyecto comparte perspectivas educativas y una experiencia personal. No establece conclusiones jurídicas ni sustituye el asesoramiento profesional, legal o psicológico.*
+*This project shares educational perspectives and a personal experience. It does not establish legal conclusions nor replace professional, legal, or psychological advice.*
