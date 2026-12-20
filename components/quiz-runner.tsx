@@ -22,15 +22,15 @@ export type QuizTranslations = {
   noQuestionsLoaded: string;
   back: string;
   practiceResult: string;
-  scoreCorrect: (correct: number, total: number) => string;
+  scoreCorrectTpl: string;
   repeatPractice: string;
   backToTest: string;
   practiceReviewTitle: string;
-  question: (n: number, prompt: string) => string;
-  yourAnswer: (text: string) => string;
+  questionTpl: string;
+  yourAnswerTpl: string;
   noAnswer: string;
-  correctAnswer: (text: string) => string;
-  explanation: (explanation: string) => string;
+  correctAnswerTpl: string;
+  explanationTpl: string;
   completedPassed: string;
   completedFailed: string;
   threshold70: string;
@@ -40,7 +40,7 @@ export type QuizTranslations = {
   retry: string;
   practiceMode: string;
   testMode: string;
-  questionOf: (n: number, total: number) => string;
+  questionOfTpl: string;
   immediateFeedback: string;
   noScoreUntilFinish: string;
   quizProgress: string;
@@ -69,6 +69,14 @@ type Props = {
 
 function letter(index: number): string {
   return String.fromCharCode(65 + index);
+}
+
+function interpolate(tpl: string, values: Record<string, string>): string {
+  let result = tpl;
+  for (const [key, val] of Object.entries(values)) {
+    result = result.replace(new RegExp(`\\{${key}\\}`, "g"), val);
+  }
+  return result;
 }
 
 function errorMessage(message: string, t: QuizTranslations): string {
@@ -147,7 +155,7 @@ export function QuizRunner({ mode, questions, onExit, translations }: Props) {
             {practiceScore.score.toFixed(0)}%
           </p>
           <p className="muted">
-            {t.scoreCorrect(practiceScore.correct, practiceScore.total)}
+            {interpolate(t.scoreCorrectTpl, { correct: String(practiceScore.correct), total: String(practiceScore.total) })}
           </p>
           <div className="row">
             <button type="button" className="btn btn-primary" onClick={reset}>
@@ -172,7 +180,7 @@ export function QuizRunner({ mode, questions, onExit, translations }: Props) {
                   className={isCorrect ? "quiz-review-item correct" : "quiz-review-item incorrect"}
                 >
                   <p className="small muted" style={{ margin: 0 }}>
-                    {t.question(itemIndex + 1, item.prompt)}
+                    {interpolate(t.questionTpl, { n: String(itemIndex + 1), prompt: item.prompt })}
                   </p>
                   <p className="small" style={{ margin: 0 }}>
                     Tu respuesta:{" "}
@@ -183,7 +191,7 @@ export function QuizRunner({ mode, questions, onExit, translations }: Props) {
                   </p>
                   {item.explanation && (
                     <p className="small muted" style={{ margin: 0 }}>
-                      {t.explanation(item.explanation)}
+                      {interpolate(t.explanationTpl, { explanation: item.explanation })}
                     </p>
                   )}
                 </article>
@@ -202,7 +210,7 @@ export function QuizRunner({ mode, questions, onExit, translations }: Props) {
           <h2>{result.passed ? t.completedPassed : t.completedFailed}</h2>
           <p style={{ fontSize: "2rem", fontWeight: 700, margin: "0.25rem 0" }}>{result.score.toFixed(0)}%</p>
           <p className="muted">
-            {t.scoreCorrect(result.correct, result.total)}. {t.threshold70}
+            {interpolate(t.scoreCorrectTpl, { correct: String(result.correct), total: String(result.total) })}. {t.threshold70}
           </p>
           <div className="row">
             <button type="button" className="btn btn-primary" onClick={reset}>
@@ -224,7 +232,7 @@ export function QuizRunner({ mode, questions, onExit, translations }: Props) {
               return (
                 <article key={item.questionId} className={item.isCorrect ? "quiz-review-item correct" : "quiz-review-item incorrect"}>
                   <p className="small muted" style={{ margin: 0 }}>
-                    {t.question(itemIndex + 1, question?.prompt ?? t.noAnswer)}
+                    {interpolate(t.questionTpl, { n: String(itemIndex + 1), prompt: question?.prompt ?? t.noAnswer })}
                   </p>
                   <p className="small" style={{ margin: 0 }}>
                     Tu respuesta: {selected?.text ?? t.noAnswer}
@@ -234,7 +242,7 @@ export function QuizRunner({ mode, questions, onExit, translations }: Props) {
                   </p>
                   {question?.explanation && (
                     <p className="small muted" style={{ margin: 0 }}>
-                      {t.explanation(question.explanation)}
+                      {interpolate(t.explanationTpl, { explanation: question.explanation })}
                     </p>
                   )}
                 </article>
@@ -271,7 +279,7 @@ export function QuizRunner({ mode, questions, onExit, translations }: Props) {
         <div className="quiz-meta">
           <div>
             <p className="small muted" style={{ margin: 0 }}>
-              {mode === "practice" ? t.practiceMode : t.testMode} · {t.questionOf(index + 1, questions.length)}
+              {mode === "practice" ? t.practiceMode : t.testMode} · {interpolate(t.questionOfTpl, { n: String(index + 1), total: String(questions.length) })}
             </p>
             <h2 style={{ margin: "0.2rem 0 0" }}>{question.prompt}</h2>
           </div>
@@ -329,7 +337,7 @@ export function QuizRunner({ mode, questions, onExit, translations }: Props) {
             {selectedOption?.feedback ?? (selectedOption?.isCorrect ? t.correctAnswerShort : t.reviewExplanation)}
             {question.explanation && (
               <p className="small" style={{ margin: "0.4rem 0 0" }}>
-                {t.explanation(question.explanation)}
+                {interpolate(t.explanationTpl, { explanation: question.explanation })}
               </p>
             )}
           </div>
