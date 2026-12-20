@@ -17,30 +17,76 @@ export type QuizQuestion = {
   options: QuizOption[];
 };
 
+export type QuizTranslations = {
+  noQuestionsAvailable: string;
+  noQuestionsLoaded: string;
+  back: string;
+  practiceResult: string;
+  scoreCorrect: (correct: number, total: number) => string;
+  repeatPractice: string;
+  backToTest: string;
+  practiceReviewTitle: string;
+  question: (n: number, prompt: string) => string;
+  yourAnswer: (text: string) => string;
+  noAnswer: string;
+  correctAnswer: (text: string) => string;
+  explanation: (explanation: string) => string;
+  completedPassed: string;
+  completedFailed: string;
+  threshold70: string;
+  repeatTest: string;
+  testReviewTitle: string;
+  testError: string;
+  retry: string;
+  practiceMode: string;
+  testMode: string;
+  questionOf: (n: number, total: number) => string;
+  immediateFeedback: string;
+  noScoreUntilFinish: string;
+  quizProgress: string;
+  correct: string;
+  incorrect: string;
+  correctAnswerShort: string;
+  reviewExplanation: string;
+  selectOption: string;
+  exit: string;
+  next: string;
+  finishPractice: string;
+  finishTest: string;
+  registering: string;
+  incomplete: string;
+  noQuestions: string;
+  invalidAnswers: string;
+  genericError: string;
+};
+
 type Props = {
   mode: "practice" | "test";
   questions: QuizQuestion[];
   onExit: () => void;
+  translations: QuizTranslations;
 };
 
 function letter(index: number): string {
   return String.fromCharCode(65 + index);
 }
 
-function errorMessage(message: string): string {
-  if (message === "incomplete") return "Debes responder todas las preguntas para finalizar.";
-  if (message === "noQuestions") return "No hay preguntas disponibles para el test.";
-  if (message === "invalidAnswers") return "Las respuestas no son válidas. Recarga la página e inténtalo de nuevo.";
-  return "No se pudo registrar el test. Inténtalo de nuevo.";
+function errorMessage(message: string, t: QuizTranslations): string {
+  if (message === "incomplete") return t.incomplete;
+  if (message === "noQuestions") return t.noQuestions;
+  if (message === "invalidAnswers") return t.invalidAnswers;
+  return t.genericError;
 }
 
-export function QuizRunner({ mode, questions, onExit }: Props) {
+export function QuizRunner({ mode, questions, onExit, translations }: Props) {
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [finished, setFinished] = useState(false);
   const [result, setResult] = useState<TestSubmitResult | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const t = translations;
 
   const question = questions[index];
   const selectedOptionId = question ? answers[question.id] : undefined;
@@ -77,16 +123,16 @@ export function QuizRunner({ mode, questions, onExit }: Props) {
     setSubmitting(false);
 
     if (next.ok) setResult(next);
-    else setError(errorMessage(next.message));
+    else setError(errorMessage(next.message, t));
   };
 
   if (questions.length === 0) {
     return (
       <section className="card empty">
-        <h2>No hay preguntas disponibles</h2>
-        <p className="muted">Aún no se han cargado preguntas para esta actividad.</p>
+        <h2>{t.noQuestionsAvailable}</h2>
+        <p className="muted">{t.noQuestionsLoaded}</p>
         <button type="button" className="btn btn-secondary" onClick={onExit}>
-          Volver
+          {t.back}
         </button>
       </section>
     );
@@ -96,25 +142,25 @@ export function QuizRunner({ mode, questions, onExit }: Props) {
     return (
       <section className="stack">
         <div className="card">
-          <h2>Resultado de la práctica</h2>
+          <h2>{t.practiceResult}</h2>
           <p style={{ fontSize: "2rem", fontWeight: 700, margin: "0.25rem 0" }}>
             {practiceScore.score.toFixed(0)}%
           </p>
           <p className="muted">
-            Has acertado {practiceScore.correct} de {practiceScore.total} preguntas.
+            {t.scoreCorrect(practiceScore.correct, practiceScore.total)}
           </p>
           <div className="row">
             <button type="button" className="btn btn-primary" onClick={reset}>
-              Repetir práctica
+              {t.repeatPractice}
             </button>
             <button type="button" className="btn btn-secondary" onClick={onExit}>
-              Volver al Test
+              {t.backToTest}
             </button>
           </div>
         </div>
 
         <div className="card">
-          <h2>Repaso de preguntas</h2>
+          <h2>{t.practiceReviewTitle}</h2>
           <div className="stack">
             {questions.map((item, itemIndex) => {
               const selected = answers[item.id];
@@ -126,18 +172,18 @@ export function QuizRunner({ mode, questions, onExit }: Props) {
                   className={isCorrect ? "quiz-review-item correct" : "quiz-review-item incorrect"}
                 >
                   <p className="small muted" style={{ margin: 0 }}>
-                    Pregunta {itemIndex + 1} · {item.prompt}
+                    {t.question(itemIndex + 1, item.prompt)}
                   </p>
                   <p className="small" style={{ margin: 0 }}>
                     Tu respuesta:{" "}
-                    {item.options.find((option) => option.id === selected)?.text ?? "Sin responder"}
+                    {item.options.find((option) => option.id === selected)?.text ?? t.noAnswer}
                   </p>
                   <p className="small" style={{ margin: 0 }}>
                     Correcta: {correctOption?.text ?? "—"}
                   </p>
                   {item.explanation && (
                     <p className="small muted" style={{ margin: 0 }}>
-                      {item.explanation}
+                      {t.explanation(item.explanation)}
                     </p>
                   )}
                 </article>
@@ -153,23 +199,23 @@ export function QuizRunner({ mode, questions, onExit }: Props) {
     return (
       <section className="stack">
         <div className="card">
-          <h2>{result.passed ? "Test completado: aprobado" : "Test completado: necesitas más práctica"}</h2>
+          <h2>{result.passed ? t.completedPassed : t.completedFailed}</h2>
           <p style={{ fontSize: "2rem", fontWeight: 700, margin: "0.25rem 0" }}>{result.score.toFixed(0)}%</p>
           <p className="muted">
-            Has acertado {result.correct} de {result.total} preguntas. El umbral de aprobación es del 70%.
+            {t.scoreCorrect(result.correct, result.total)}. {t.threshold70}
           </p>
           <div className="row">
             <button type="button" className="btn btn-primary" onClick={reset}>
-              Repetir test
+              {t.repeatTest}
             </button>
             <button type="button" className="btn btn-secondary" onClick={onExit}>
-              Volver al Test
+              {t.backToTest}
             </button>
           </div>
         </div>
 
         <div className="card">
-          <h2>Repaso de respuestas</h2>
+          <h2>{t.testReviewTitle}</h2>
           <div className="stack">
             {result.review.map((item, itemIndex) => {
               const question = questions.find((entry) => entry.id === item.questionId);
@@ -178,17 +224,17 @@ export function QuizRunner({ mode, questions, onExit }: Props) {
               return (
                 <article key={item.questionId} className={item.isCorrect ? "quiz-review-item correct" : "quiz-review-item incorrect"}>
                   <p className="small muted" style={{ margin: 0 }}>
-                    Pregunta {itemIndex + 1} · {question?.prompt ?? "Pregunta"}
+                    {t.question(itemIndex + 1, question?.prompt ?? t.noAnswer)}
                   </p>
                   <p className="small" style={{ margin: 0 }}>
-                    Tu respuesta: {selected?.text ?? "Sin responder"}
+                    Tu respuesta: {selected?.text ?? t.noAnswer}
                   </p>
                   <p className="small" style={{ margin: 0 }}>
                     Correcta: {correct?.text ?? "—"}
                   </p>
                   {question?.explanation && (
                     <p className="small muted" style={{ margin: 0 }}>
-                      {question.explanation}
+                      {t.explanation(question.explanation)}
                     </p>
                   )}
                 </article>
@@ -203,16 +249,16 @@ export function QuizRunner({ mode, questions, onExit }: Props) {
   if (mode === "test" && result && !result.ok) {
     return (
       <section className="card">
-        <h2>No se pudo registrar el test</h2>
+        <h2>{t.testError}</h2>
         <p className="error" role="alert">
-          {errorMessage(result.message)}
+          {error}
         </p>
         <div className="row">
           <button type="button" className="btn btn-primary" onClick={reset}>
-            Reintentar
+            {t.retry}
           </button>
           <button type="button" className="btn btn-secondary" onClick={onExit}>
-            Volver al Test
+            {t.backToTest}
           </button>
         </div>
       </section>
@@ -225,12 +271,12 @@ export function QuizRunner({ mode, questions, onExit }: Props) {
         <div className="quiz-meta">
           <div>
             <p className="small muted" style={{ margin: 0 }}>
-              {mode === "practice" ? "Práctica" : "Test"} · Pregunta {index + 1} de {questions.length}
+              {mode === "practice" ? t.practiceMode : t.testMode} · {t.questionOf(index + 1, questions.length)}
             </p>
             <h2 style={{ margin: "0.2rem 0 0" }}>{question.prompt}</h2>
           </div>
           <span className="badge review">
-            {mode === "practice" ? "Retroalimentación inmediata" : "Sin puntuación hasta finalizar"}
+            {mode === "practice" ? t.immediateFeedback : t.noScoreUntilFinish}
           </span>
         </div>
 
@@ -240,7 +286,7 @@ export function QuizRunner({ mode, questions, onExit }: Props) {
           aria-valuemin={1}
           aria-valuemax={questions.length}
           aria-valuenow={index + 1}
-          aria-label="Progreso del cuestionario"
+          aria-label={t.quizProgress}
         >
           <div className="progress-bar" style={{ width: `${((index + 1) / questions.length) * 100}%` }} />
         </div>
@@ -279,11 +325,11 @@ export function QuizRunner({ mode, questions, onExit }: Props) {
 
         {mode === "practice" && revealed && (
           <div className={`quiz-feedback ${selectedOption?.isCorrect ? "success" : "error"}`} role="status">
-            <strong>{selectedOption?.isCorrect ? "Correcta" : "Incorrecta"}</strong>{" "}
-            {selectedOption?.feedback ?? (selectedOption?.isCorrect ? "Respuesta correcta." : "Revisa la explicación.")}
+            <strong>{selectedOption?.isCorrect ? t.correct : t.incorrect}</strong>{" "}
+            {selectedOption?.feedback ?? (selectedOption?.isCorrect ? t.correctAnswerShort : t.reviewExplanation)}
             {question.explanation && (
               <p className="small" style={{ margin: "0.4rem 0 0" }}>
-                {question.explanation}
+                {t.explanation(question.explanation)}
               </p>
             )}
           </div>
@@ -291,7 +337,7 @@ export function QuizRunner({ mode, questions, onExit }: Props) {
 
         {mode === "practice" && !revealed && (
           <p className="hint" style={{ marginTop: "0.75rem" }}>
-            Selecciona una opción para ver la retroalimentación inmediata.
+            {t.selectOption}
           </p>
         )}
 
@@ -303,7 +349,7 @@ export function QuizRunner({ mode, questions, onExit }: Props) {
 
         <div className="form-actions" style={{ marginTop: "1rem" }}>
           <button type="button" className="btn btn-secondary" onClick={onExit}>
-            Salir
+            {t.exit}
           </button>
           {!isLast ? (
             <button
@@ -312,7 +358,7 @@ export function QuizRunner({ mode, questions, onExit }: Props) {
               disabled={!selectedOptionId}
               onClick={() => setIndex((current) => current + 1)}
             >
-              Siguiente
+              {t.next}
             </button>
           ) : mode === "practice" ? (
             <button
@@ -321,7 +367,7 @@ export function QuizRunner({ mode, questions, onExit }: Props) {
               disabled={!selectedOptionId}
               onClick={() => setFinished(true)}
             >
-              Finalizar práctica
+              {t.finishPractice}
             </button>
           ) : (
             <button
@@ -330,7 +376,7 @@ export function QuizRunner({ mode, questions, onExit }: Props) {
               disabled={!selectedOptionId || submitting}
               onClick={finishTest}
             >
-              {submitting ? "Registrando..." : "Finalizar test"}
+              {submitting ? t.registering : t.finishTest}
             </button>
           )}
         </div>

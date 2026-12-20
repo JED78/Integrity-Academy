@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { QuizRunner, type QuizQuestion } from "./quiz-runner";
+import { QuizRunner, type QuizQuestion, type QuizTranslations } from "./quiz-runner";
 
 type ModuleCoverage = {
   id: string;
@@ -9,13 +9,35 @@ type ModuleCoverage = {
   questionCount: number;
 };
 
+type SectionTranslations = QuizTranslations & {
+  practice: string;
+  practiceIntro: string;
+  practiceLabel: string;
+  practiceCount: string;
+  practiceFeedback: string;
+  practiceReview: string;
+  practiceNotRecorded: string;
+  startPractice: string;
+  testLabel: string;
+  testCount: string;
+  testNoFeedback: string;
+  testRecorded: string;
+  testThreshold: string;
+  startTest: string;
+  coverage: string;
+  coverageIntro: string;
+  practiceQuestions: string;
+  testQuestion: string;
+};
+
 type Props = {
   practiceQuestions: QuizQuestion[];
   testQuestions: QuizQuestion[];
   modules: ModuleCoverage[];
+  translations: SectionTranslations;
 };
 
-export function TestSection({ practiceQuestions, testQuestions, modules }: Props) {
+export function TestSection({ practiceQuestions, testQuestions, modules, translations }: Props) {
   const [attempt, setAttempt] = useState<{
     key: number;
     mode: "practice" | "test";
@@ -28,6 +50,7 @@ export function TestSection({ practiceQuestions, testQuestions, modules }: Props
         key={attempt.key}
         mode={attempt.mode}
         questions={attempt.questions}
+        translations={translations}
         onExit={() => setAttempt(null)}
       />
     );
@@ -42,22 +65,19 @@ export function TestSection({ practiceQuestions, testQuestions, modules }: Props
   return (
     <div className="stack">
       <section className="card">
-        <h2>Práctica y test</h2>
-        <p className="muted">
-          La práctica usa las 60 preguntas de los 20 módulos (3 por módulo) y da retroalimentación inmediata.
-          El test usa 20 preguntas (una por módulo) y se registra en tu cuenta. Para aprobar necesitas el 70%.
-        </p>
+        <h2>{translations.practice}</h2>
+        <p className="muted">{translations.practiceIntro}</p>
 
         <div className="grid grid-modules quiz-grid">
           <div className="card quiz-card">
-            <h3>Práctica</h3>
+            <h3>{translations.practiceLabel}</h3>
             <p className="small">
-              {practiceQuestions.length} preguntas · 3 por módulo
+              {practiceQuestions.length} {translations.practiceCount}
             </p>
             <ul className="small muted">
-              <li>Retroalimentación inmediata por pregunta.</li>
-              <li>Repaso de todas las respuestas al finalizar.</li>
-              <li>No se registra en tu cuenta.</li>
+              <li>{translations.practiceFeedback}</li>
+              <li>{translations.practiceReview}</li>
+              <li>{translations.practiceNotRecorded}</li>
             </ul>
             <button
               type="button"
@@ -65,19 +85,19 @@ export function TestSection({ practiceQuestions, testQuestions, modules }: Props
               onClick={() => start("practice")}
               disabled={practiceQuestions.length === 0}
             >
-              Comenzar práctica
+              {translations.startPractice}
             </button>
           </div>
 
           <div className="card quiz-card">
-            <h3>Test</h3>
+            <h3>{translations.testLabel}</h3>
             <p className="small">
-              {testQuestions.length} preguntas · 1 por módulo
+              {testQuestions.length} {translations.testCount}
             </p>
             <ul className="small muted">
-              <li>Una pregunta por módulo, sin retroalimentación intermedia.</li>
-              <li>Se registra en tu cuenta con puntuación y resultado.</li>
-              <li>Umbral de aprobación: 70%.</li>
+              <li>{translations.testNoFeedback}</li>
+              <li>{translations.testRecorded}</li>
+              <li>{translations.testThreshold}</li>
             </ul>
             <button
               type="button"
@@ -85,30 +105,28 @@ export function TestSection({ practiceQuestions, testQuestions, modules }: Props
               onClick={() => start("test")}
               disabled={testQuestions.length === 0}
             >
-              Comenzar test
+              {translations.startTest}
             </button>
           </div>
         </div>
 
         {practiceQuestions.length === 0 && testQuestions.length === 0 && (
           <p className="error" role="alert">
-            No hay preguntas disponibles. Contacta con el administrador de la formación.
+            {translations.noQuestions}
           </p>
         )}
       </section>
 
       <section className="card">
-        <h2>Cobertura por módulo</h2>
-        <p className="small muted">
-          Cada módulo publicado tiene preguntas de práctica y una pregunta para el test.
-        </p>
+        <h2>{translations.coverage}</h2>
+        <p className="small muted">{translations.coverageIntro}</p>
         <div className="grid grid-modules">
           {modules.map((module) => (
             <div className="module-card" key={module.id}>
               <span className="code">{module.id}</span>
               <h3>{module.title}</h3>
-              <p className="small">{module.questionCount} preguntas de práctica</p>
-              <span className="small muted">1 pregunta para el test</span>
+              <p className="small">{module.questionCount} {translations.practiceQuestions}</p>
+              <span className="small muted">{translations.testQuestion}</span>
             </div>
           ))}
         </div>
